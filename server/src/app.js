@@ -58,6 +58,19 @@ app.use('/api', apiLimiter);
 // Serve uploaded documents statically (safe view/download)
 app.use('/uploads', express.static(config.uploadDir));
 
+// Root route for Render liveness checks & browser visits
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'College RAG Chatbot API is online and running!',
+    healthCheck: '/api/health',
+    environment: config.nodeEnv,
+  });
+});
+
+// Ignore favicon requests
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -82,6 +95,7 @@ app.use('/api/admin', adminRoutes);
 // Catch 404 routes
 app.use((req, res, next) => {
   const error = new Error(`Cannot ${req.method} ${req.originalUrl}`);
+  error.code = 'NOT_FOUND';
   res.status(404);
   next(error);
 });

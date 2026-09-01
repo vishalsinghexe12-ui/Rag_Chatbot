@@ -44,9 +44,13 @@ const errorHandler = (err, req, res, next) => {
     message = `Resource not found with ID of ${err.value}`;
   }
 
-  console.error(`[Error] [${errorCode}] ${message}`);
-  if (process.env.NODE_ENV === 'development' && err.stack) {
-    console.error(err.stack);
+  if (statusCode >= 500) {
+    console.error(`[Error] [${errorCode}] ${message}`);
+    if (process.env.NODE_ENV === 'development' && err.stack) {
+      console.error(err.stack);
+    }
+  } else {
+    console.warn(`[Warn] [${errorCode}] ${message}`);
   }
 
   res.status(statusCode).json({
